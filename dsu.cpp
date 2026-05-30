@@ -1,4 +1,5 @@
 #include "dsu.h"
+#include <algorithm> 
 #include <cassert>
 
 Dsu::Dsu(int size) : size_(size) {
@@ -7,7 +8,7 @@ Dsu::Dsu(int size) : size_(size) {
   rank_ = new int[size_];
   for (int i = 0; i < size_; ++i) {
     parent_[i] = i;
-    rank_[i] = 0;
+    rank_[i] = 1;
   }
 }
 
@@ -42,25 +43,30 @@ Dsu& Dsu::operator=(const Dsu& other) {
   return *this;
 }
 
-int Dsu::Find(int i) {
-  assert(i >= 0 && i < size_);
-  if (parent_[i] == i) {
-    return i;
+int Dsu::Find(int u) {
+  assert(u >= 0 && u < size_);
+  int root = u;
+  while (parent_[root] != root) {
+    root = parent_[root];
   }
-  return parent_[i] = Find(parent_[i]);
+  
+  int curr = u;
+  while (curr != root) {
+    int next_node = parent_[curr];
+    parent_[curr] = root;
+    curr = next_node;
+  }
+  return root;
 }
 
-void Dsu::Union(int i, int j) {
-  int root_i = Find(i);
-  int root_j = Find(j);
-  if (root_i != root_j) {
-    if (rank_[root_i] < rank_[root_j]) {
-      parent_[root_i] = root_j;
-    } else if (rank_[root_i] > rank_[root_j]) {
-      parent_[root_j] = root_i;
-    } else {
-      parent_[root_j] = root_i;
-      rank_[root_i]++;
+void Dsu::Union(int u, int v) {
+  u = Find(u);
+  v = Find(v);
+  if (u != v) {
+    if (rank_[u] < rank_[v]) {
+      std::swap(u, v);
     }
+    parent_[v] = u;
+    rank_[u] += rank_[v];
   }
 }
