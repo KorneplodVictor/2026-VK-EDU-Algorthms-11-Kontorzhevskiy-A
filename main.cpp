@@ -1,70 +1,37 @@
 /*
 Условие задачи:
-Дан базовый интерфейс для представления ориентированного графа IGraph.
-Необходимо написать несколько реализаций интерфейса:
-ListGraph (списки смежности), MatrixGraph (матрица смежности), 
-SetGraph (массив хэш-таблиц), ArcGraph (массив ребер).
-Также необходимо реализовать конструктор, принимающий const IGraph&, который
-копирует граф.
+Найдите приближенное решение метрической неориентированной задачи коммивояжера 
+в полном графе (на плоскости) с помощью минимального остовного дерева.
+Оцените качество приближения на случайном наборе точек, нормально распределенном 
+на плоскости с дисперсией 1. Нормально распределенный набор точек получайте 
+с помощью преобразования Бокса-Мюллера.
+При фиксированном N, количестве вершин графа, несколько раз запустите оценку 
+качества приближения. Вычислите среднее значение и среднеквадратичное отклонение 
+качества приближения для данного N.
+Запустите данный эксперимент для всех N в некотором диапазоне, например, [2, 10].
+Автоматизируйте запуск экспериментов.
+В решении требуется разумно разделить код на файлы. Каждому классу - свой 
+заголовочный файл и файл с реализацией.
+
+Вариант 1. Для построения минимального остовного дерева используйте 
+алгоритм Крускала.
 */
 
+#include "experiment.h"
 #include <iostream>
-#include <vector>
-#include <queue>
-#include <functional>
-#include "ListGraph.h"
-#include "MatrixGraph.h"
-#include "SetGraph.h"
-#include "ArcGraph.h"
-
-// Функция для обхода графа в ширину 
-void BFS(const IGraph& graph, int start_vertex, std::function<void(int)> callback) {
-    std::vector<bool> visited(graph.VerticesCount(), false);
-    std::queue<int> q;
-
-    q.push(start_vertex);
-    visited[start_vertex] = true;
-
-    while (!q.empty()) {
-        int v = q.front();
-        q.pop();
-        callback(v);
-
-        for (int next : graph.GetNextVertices(v)) {
-            if (!visited[next]) {
-                visited[next] = true;
-                q.push(next);
-            }
-        }
-    }
-}
-
-void TestGraph(const IGraph& graph, const std::string& name) {
-    std::cout << "Testing " << name << ": ";
-    BFS(graph, 0, [](int v) {
-        std::cout << v << " ";
-    });
-    std::cout << std::endl;
-}
+#include <ctime>
+#include <cstdlib>
 
 int main() {
-    int v_count = 4;
-    ListGraph list_g(v_count);
-    list_g.AddEdge(0, 1);
-    list_g.AddEdge(0, 2);
-    list_g.AddEdge(1, 3);
-    list_g.AddEdge(2, 3);
-    list_g.AddEdge(3, 0);
+  std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
-    // Копирование через конструкторы IGraph&
-    MatrixGraph matrix_g(list_g);
-    SetGraph set_g(matrix_g);
-    ArcGraph arc_g(set_g);
+  int min_vertices = 2;
+  int max_vertices = 10;
+  int runs_per_n = 50;
 
-    TestGraph(list_g, "ListGraph");
-    TestGraph(matrix_g, "MatrixGraph");
-    TestGraph(set_g, "SetGraph");
-    TestGraph(arc_g, "ArcGraph");
+  ExperimentRunner runner(min_vertices, max_vertices, runs_per_n);
 
-    return 0;
+  runner.RunAll();
+
+  return 0;
 }
