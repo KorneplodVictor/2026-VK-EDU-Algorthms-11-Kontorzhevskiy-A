@@ -12,59 +12,75 @@ SetGraph (массив хэш-таблиц), ArcGraph (массив ребер).
 #include <vector>
 #include <queue>
 #include <functional>
+#include <cassert>
 #include "ListGraph.h"
 #include "MatrixGraph.h"
 #include "SetGraph.h"
 #include "ArcGraph.h"
 
-// Функция для обхода графа в ширину 
-void BFS(const IGraph& graph, int start_vertex, std::function<void(int)> callback) {
-    std::vector<bool> visited(graph.VerticesCount(), false);
-    std::queue<int> q;
+// Функция для обхода графа в ширину (BFS)
+std::vector<int> GetBFS(const IGraph& graph) {
+    std::vector<int> result;
+    int v_count = graph.VerticesCount();
+    std::vector<bool> visited(v_count, false);
 
-    q.push(start_vertex);
-    visited[start_vertex] = true;
+    for (int i = 0; i < v_count; ++i) {
+        if (!visited[i]) {
+            std::queue<int> q;
+            q.push(i);
+            visited[i] = true;
 
-    while (!q.empty()) {
-        int v = q.front();
-        q.pop();
-        callback(v);
+            while (!q.empty()) {
+                int v = q.front();
+                q.pop();
+                result.push_back(v);
 
-        for (int next : graph.GetNextVertices(v)) {
-            if (!visited[next]) {
-                visited[next] = true;
-                q.push(next);
+                for (int next : graph.GetNextVertices(v)) {
+                    if (!visited[next]) {
+                        visited[next] = true;
+                        q.push(next);
+                    }
+                }
             }
         }
     }
-}
-
-void TestGraph(const IGraph& graph, const std::string& name) {
-    std::cout << "Testing " << name << ": ";
-    BFS(graph, 0, [](int v) {
-        std::cout << v << " ";
-    });
-    std::cout << std::endl;
+    return result;
 }
 
 int main() {
-    int v_count = 4;
-    ListGraph list_g(v_count);
-    list_g.AddEdge(0, 1);
-    list_g.AddEdge(0, 2);
-    list_g.AddEdge(1, 3);
-    list_g.AddEdge(2, 3);
-    list_g.AddEdge(3, 0);
+    int vertices_count = 0;
+    int edges_count = 0;
 
-    // Копирование через конструкторы IGraph&
-    MatrixGraph matrix_g(list_g);
-    SetGraph set_g(matrix_g);
-    ArcGraph arc_g(set_g);
+    if (!(std::cin >> vertices_count >> edges_count)) {
+        return 0;
+    }
 
-    TestGraph(list_g, "ListGraph");
-    TestGraph(matrix_g, "MatrixGraph");
-    TestGraph(set_g, "SetGraph");
-    TestGraph(arc_g, "ArcGraph");
+    assert(vertices_count > 0);
+
+    ListGraph list_graph(vertices_count);
+    for (int i = 0; i < edges_count; ++i) {
+        int from = 0, to = 0;
+        std::cin >> from >> to;
+        list_graph.AddEdge(from, to);
+    }
+
+
+    MatrixGraph matrix_graph(list_graph);
+    SetGraph set_graph(matrix_graph);
+    ArcGraph arc_graph(set_graph);
+
+    auto print_bfs = [](const std::string& name, const std::vector<int>& nodes) {
+        std::cout << name << " BFS: ";
+        for (int v : nodes) {
+            std::cout << v << " ";
+        }
+        std::cout << std::endl;
+    };
+
+    print_bfs("ListGraph  ", GetBFS(list_graph));
+    print_bfs("MatrixGraph", GetBFS(matrix_graph));
+    print_bfs("SetGraph   ", GetBFS(set_graph));
+    print_bfs("ArcGraph   ", GetBFS(arc_graph));
 
     return 0;
 }
